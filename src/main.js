@@ -177,31 +177,53 @@ function productDialog() {
 }
 
 function homePage() {
-  const heroProducts = ["original-flavor", "apple", "dark-chocolate-bar"].map(productById);
   const featured = products.filter((product) => product.featured);
   return `
     ${header()}
     <main id="main-content">
-      <section class="hero">
+      <section class="hero" data-motion-hero>
         <div class="container hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">Pampanga product distribution</p>
-            <h1>Quality products.<br /><em>Ready for your shelves.</em></h1>
-            <p class="hero-lead">Marketlink connects stores, resellers, and business buyers with a broad selection of dependable everyday products.</p>
-            <div class="hero-actions">
+            <p class="eyebrow hero-eyebrow" data-hero-copy><span aria-hidden="true"></span>Pampanga product distribution</p>
+            <h1 class="hero-title" aria-label="Quality products. Ready for your shelves.">
+              <span class="hero-title-line" aria-hidden="true"><span data-hero-title>Quality products.</span></span>
+              <span class="hero-title-line" aria-hidden="true"><em data-hero-title>Ready for your shelves.</em></span>
+            </h1>
+            <p class="hero-lead" data-hero-copy>Marketlink connects stores, resellers, and business buyers with a broad selection of dependable everyday products.</p>
+            <div class="hero-actions" data-hero-copy>
               <a class="button" href="/products/">Browse products <span aria-hidden="true">→</span></a>
               <a class="button button-quiet" href="#wholesale">Wholesale inquiries</a>
             </div>
-            <div class="buyer-list" aria-label="Who we serve">
+            <div class="buyer-list" aria-label="Who we serve" data-hero-copy>
               <span>Retailers</span><span>Resellers</span><span>Grocery stores</span><span>Food businesses</span>
             </div>
           </div>
           <div class="hero-visual" aria-label="Featured product selection">
-            <div class="hero-seal"><img src="/assets/brand/mklink.png" alt="" /><span>Marketlink<br />Distribution</span></div>
-            ${heroProducts.map((product, index) => `
-              <figure class="hero-product hero-product-${index + 1}">
-                <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.brand)} ${escapeHtml(product.name)}" width="${product.width}" height="${product.height}" ${index ? 'loading="eager"' : 'fetchpriority="high"'} decoding="async" />
-              </figure>`).join("")}
+            <div class="hero-stage-panel" data-hero-panel aria-hidden="true"><span></span><span></span><span></span></div>
+            <svg class="hero-route" viewBox="0 0 620 620" fill="none" aria-hidden="true">
+              <path class="hero-route-ghost" d="M58 520C144 463 173 482 232 442C305 392 341 329 420 344C477 354 503 405 562 366" />
+              <path class="hero-route-live" data-hero-route d="M58 520C144 463 173 482 232 442C305 392 341 329 420 344C477 354 503 405 562 366" />
+            </svg>
+            <div class="hero-route-node hero-route-node-1" data-hero-node aria-hidden="true"><span>01</span><strong>Snacks</strong></div>
+            <div class="hero-route-node hero-route-node-2" data-hero-node aria-hidden="true"><span>02</span><strong>Beverages</strong></div>
+            <div class="hero-route-node hero-route-node-3" data-hero-node aria-hidden="true"><span>03</span><strong>Chocolates</strong></div>
+            <figure class="hero-product hero-product-snacks" data-hero-product="snacks">
+              <img src="/assets/motion/hero/snapea-original.webp" alt="Snapea Original Flavor crispy green pea snack" width="615" height="900" fetchpriority="high" decoding="async" />
+            </figure>
+            <figure class="hero-product hero-product-drink" data-hero-product="drink">
+              <img src="/assets/motion/hero/koolers-apple.webp" alt="Koolers Apple flavored drink" width="542" height="900" fetchpriority="high" decoding="async" />
+            </figure>
+            <figure class="hero-product hero-product-bottle" data-hero-product="bottle">
+              <img src="/assets/motion/hero/goody-root-beer.webp" alt="Goody Root Beer" width="278" height="900" loading="eager" decoding="async" />
+            </figure>
+            <figure class="hero-product hero-product-cookie" data-hero-product="cookie">
+              <img src="/assets/motion/hero/wookie-chocolate-chip.webp" alt="Wookie Chocolate Chip Cookies" width="900" height="568" loading="eager" decoding="async" />
+            </figure>
+            <figure class="hero-product hero-product-chocolate" data-hero-product="chocolate">
+              <img src="/assets/motion/hero/harry-dark-chocolate.webp" alt="Harry Dark Chocolate Bar" width="1000" height="351" loading="eager" decoding="async" />
+            </figure>
+            <div class="hero-seal" data-hero-seal><img src="/assets/brand/mklink.png" alt="" /><span>Marketlink<br />Distribution</span></div>
+            <div class="hero-stage-label" data-hero-label aria-hidden="true"><span>${products.length} selections</span><strong>Retail + wholesale</strong></div>
             <p class="hero-caption">Products shown are available for inquiry. Selection may vary.</p>
           </div>
         </div>
@@ -357,6 +379,12 @@ function initNavigation() {
   const headerElement = document.querySelector("[data-header]");
   const toggle = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".primary-nav");
+  const closeMenu = ({ restoreFocus = false } = {}) => {
+    toggle?.setAttribute("aria-expanded", "false");
+    nav?.classList.remove("is-open");
+    document.body.classList.remove("menu-open");
+    if (restoreFocus) toggle?.focus();
+  };
   toggle?.addEventListener("click", () => {
     const isOpen = toggle.getAttribute("aria-expanded") === "true";
     toggle.setAttribute("aria-expanded", String(!isOpen));
@@ -364,11 +392,10 @@ function initNavigation() {
     document.body.classList.toggle("menu-open", !isOpen);
   });
   nav?.addEventListener("click", (event) => {
-    if (event.target.closest("a")) {
-      toggle.setAttribute("aria-expanded", "false");
-      nav.classList.remove("is-open");
-      document.body.classList.remove("menu-open");
-    }
+    if (event.target.closest("a")) closeMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && toggle?.getAttribute("aria-expanded") === "true") closeMenu({ restoreFocus: true });
   });
   const updateHeader = () => headerElement.classList.toggle("is-scrolled", window.scrollY > 12);
   updateHeader();
@@ -484,3 +511,12 @@ initNavigation();
 initProductDialog();
 initInquiryForm();
 initCatalog();
+
+if (page === "home" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  import("./motion/index.js")
+    .then(({ initMotion }) => {
+      const cleanup = initMotion();
+      window.addEventListener("pagehide", cleanup, { once: true });
+    })
+    .catch((error) => console.warn("Motion enhancement unavailable; showing the static composition.", error));
+}

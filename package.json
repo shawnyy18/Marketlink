@@ -9,11 +9,15 @@
     "preview": "vite preview",
     "import-products": "python3 scripts/import-products.py && npm run optimize-images",
     "optimize-images": "node scripts/optimize-images.mjs",
-    "qa": "node tests/site-smoke.mjs"
+    "qa": "node tests/site-smoke.mjs",
+    "qa:motion": "node tests/motion-hero.mjs"
   },
   "devDependencies": {
     "playwright": "^1.62.1",
     "sharp": "^0.35.3",
     "vite": "8.2.1"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
   }
 }

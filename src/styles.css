@@ -383,10 +383,34 @@ h3 {
   max-width: 780px;
 }
 
+.hero-title-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.hero-title-line > span,
+.hero-title-line > em {
+  display: block;
+}
+
 .hero h1 em {
   color: var(--green-700);
   font-weight: 500;
   font-style: normal;
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-eyebrow > span {
+  width: 34px;
+  height: 1px;
+  background: var(--gold);
 }
 
 .hero-lead {
@@ -422,35 +446,142 @@ h3 {
 .hero-visual {
   position: relative;
   align-self: stretch;
-  min-height: 620px;
+  min-height: 650px;
   isolation: isolate;
+  perspective: 1200px;
 }
 
-.hero-visual::before {
-  content: "";
+.hero-stage-panel {
   position: absolute;
-  z-index: -2;
-  inset: 3% -80px 0 0;
+  z-index: 0;
+  inset: 3% -70px 0 -12px;
+  overflow: hidden;
   background: var(--green-100);
   clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%, 0 16%);
 }
 
-.hero-visual::after {
+.hero-stage-panel::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  width: 310px;
-  height: 310px;
-  right: -30px;
-  bottom: 90px;
-  border: 46px solid rgba(255, 255, 255, 0.34);
+  width: 360px;
+  height: 360px;
+  right: -54px;
+  bottom: 82px;
+  border: 54px solid rgba(255, 255, 255, 0.38);
   border-radius: 50%;
+}
+
+.hero-stage-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 24.8%, rgba(23, 75, 51, 0.08) 25%, transparent 25.2%),
+    linear-gradient(0deg, transparent 24.8%, rgba(23, 75, 51, 0.08) 25%, transparent 25.2%);
+  background-size: 160px 160px;
+  opacity: 0.7;
+}
+
+.hero-stage-panel span {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.hero-stage-panel span:nth-child(1) {
+  width: 42%;
+  height: 1px;
+  top: 21%;
+  left: 8%;
+}
+
+.hero-stage-panel span:nth-child(2) {
+  width: 1px;
+  height: 30%;
+  top: 9%;
+  right: 22%;
+}
+
+.hero-stage-panel span:nth-child(3) {
+  width: 17%;
+  height: 8px;
+  right: 0;
+  bottom: 23%;
+  background: var(--gold);
+}
+
+.hero-route {
+  position: absolute;
+  z-index: 1;
+  inset: 2% -4% 0 -2%;
+  width: 106%;
+  height: 98%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hero-route path {
+  vector-effect: non-scaling-stroke;
+}
+
+.hero-route-ghost {
+  stroke: rgba(23, 75, 51, 0.16);
+  stroke-width: 1.5;
+}
+
+.hero-route-live {
+  stroke: var(--green-600);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.hero-route-node {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid rgba(23, 75, 51, 0.2);
+  color: var(--green-900);
+  background: rgba(247, 245, 237, 0.92);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+.hero-route-node span {
+  color: var(--green-600);
+  font-weight: 850;
+}
+
+.hero-route-node strong {
+  font-weight: 800;
+}
+
+.hero-route-node-1 {
+  top: 26%;
+  left: 3%;
+}
+
+.hero-route-node-2 {
+  top: 12%;
+  left: 49%;
+}
+
+.hero-route-node-3 {
+  top: 40%;
+  right: -2%;
 }
 
 .hero-product {
   position: absolute;
+  z-index: 3;
   margin: 0;
-  filter: drop-shadow(0 25px 20px rgba(13, 48, 33, 0.16));
+  filter: drop-shadow(0 28px 22px rgba(13, 48, 33, 0.18));
+  transform-origin: 50% 92%;
 }
 
 .hero-product img {
@@ -459,35 +590,56 @@ h3 {
   object-fit: contain;
 }
 
-.hero-product-1 {
-  width: 44%;
-  height: 65%;
-  bottom: 40px;
-  left: 2%;
-  transform: rotate(-4deg);
-}
-
-.hero-product-2 {
+.hero-product-snacks {
   z-index: 2;
-  width: 42%;
-  height: 68%;
-  bottom: 36px;
-  left: 31%;
+  width: 37%;
+  height: 64%;
+  bottom: 61px;
+  left: 2%;
+  rotate: -6deg;
 }
 
-.hero-product-3 {
-  width: 45%;
-  height: 48%;
-  right: -4%;
-  bottom: 108px;
-  transform: rotate(5deg);
+.hero-product-drink {
+  z-index: 5;
+  width: 39%;
+  height: 72%;
+  bottom: 37px;
+  left: 27%;
+  rotate: 1deg;
+}
+
+.hero-product-bottle {
+  z-index: 3;
+  width: 20%;
+  height: 59%;
+  right: 4%;
+  bottom: 103px;
+  rotate: 4deg;
+}
+
+.hero-product-cookie {
+  z-index: 6;
+  width: 42%;
+  height: 27%;
+  right: -2%;
+  bottom: 30px;
+  rotate: -3deg;
+}
+
+.hero-product-chocolate {
+  z-index: 7;
+  width: 38%;
+  height: 20%;
+  bottom: 2px;
+  left: 2%;
+  rotate: 3deg;
 }
 
 .hero-seal {
   position: absolute;
-  z-index: 3;
-  top: 8%;
-  right: 1%;
+  z-index: 9;
+  top: 7%;
+  right: 0;
   display: flex;
   width: 126px;
   height: 126px;
@@ -500,6 +652,30 @@ h3 {
   background: var(--green-800);
   text-align: center;
   text-transform: uppercase;
+}
+
+.hero-stage-label {
+  position: absolute;
+  z-index: 8;
+  top: 9%;
+  left: 4%;
+  display: flex;
+  flex-direction: column;
+  color: var(--green-900);
+  text-transform: uppercase;
+}
+
+.hero-stage-label span {
+  color: var(--green-600);
+  font-size: 0.57rem;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+
+.hero-stage-label strong {
+  margin-top: 4px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
 }
 
 .hero-seal img {
@@ -518,8 +694,8 @@ h3 {
 .hero-caption {
   position: absolute;
   z-index: 3;
-  right: 0;
-  bottom: 18px;
+  right: 2px;
+  bottom: 8px;
   margin: 0;
   color: var(--green-900);
   font-size: 0.68rem;
@@ -1601,6 +1777,16 @@ h3 {
     min-height: 580px;
   }
 
+  .hero-stage-panel {
+    inset: 0 -30px 0;
+  }
+
+  .hero-route {
+    inset: 0 -2% 0;
+    width: 104%;
+    height: 100%;
+  }
+
   .fact-strip {
     margin-top: 0;
   }
@@ -1679,28 +1865,79 @@ h3 {
   }
 
   .hero-visual {
-    min-height: 440px;
+    min-height: 480px;
   }
 
-  .hero-visual::before {
+  .hero-stage-panel {
     inset: 0 -30px 0;
   }
 
-  .hero-product-1 {
-    width: 45%;
-    height: 68%;
+  .hero-stage-panel::before {
+    width: 270px;
+    height: 270px;
+    right: -60px;
+    bottom: 70px;
+    border-width: 40px;
   }
 
-  .hero-product-2 {
-    width: 44%;
-    height: 68%;
-    left: 29%;
+  .hero-stage-label {
+    top: 7%;
+    left: 5%;
   }
 
-  .hero-product-3 {
-    width: 46%;
-    height: 49%;
+  .hero-route-node {
+    padding: 5px 7px;
+    font-size: 0.5rem;
+  }
+
+  .hero-route-node-1 {
+    top: 25%;
+    left: 0;
+  }
+
+  .hero-route-node-2 {
+    top: 12%;
+    left: 47%;
+  }
+
+  .hero-route-node-3 {
+    top: 38%;
     right: -3%;
+  }
+
+  .hero-product-snacks {
+    width: 39%;
+    height: 63%;
+    bottom: 55px;
+    left: 0;
+  }
+
+  .hero-product-drink {
+    width: 42%;
+    height: 70%;
+    bottom: 35px;
+    left: 25%;
+  }
+
+  .hero-product-bottle {
+    width: 20%;
+    height: 58%;
+    right: 2%;
+    bottom: 82px;
+  }
+
+  .hero-product-cookie {
+    width: 43%;
+    height: 27%;
+    right: -2%;
+    bottom: 24px;
+  }
+
+  .hero-product-chocolate {
+    width: 38%;
+    height: 19%;
+    bottom: 0;
+    left: 1%;
   }
 
   .hero-seal {
@@ -1718,7 +1955,8 @@ h3 {
 
   .hero-caption {
     right: 8px;
-    max-width: 210px;
+    bottom: 5px;
+    max-width: 185px;
     text-align: right;
   }
 

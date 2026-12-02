@@ -1,8 +1,10 @@
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { products } from "../src/data/products.js";
 
 const baseUrl = process.env.SITE_URL || "http://127.0.0.1:5173";
+const qaDir = process.env.QA_DIR || "qa";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const failures = [];
 const report = [];
@@ -37,7 +39,7 @@ async function revealLazyImages(page) {
   await page.waitForTimeout(180);
 }
 
-await mkdir("qa", { recursive: true });
+await mkdir(qaDir, { recursive: true });
 
 const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
 const desktopPage = await desktop.newPage();
@@ -62,7 +64,7 @@ const failedCatalogImages = await desktopPage.evaluate(async (sources) => {
 check(failedCatalogImages.length === 0, `full image audit: all ${products.length} product images decode in browser`);
 await revealLazyImages(desktopPage);
 await inspectPage(desktopPage, "desktop home");
-await desktopPage.screenshot({ path: "qa/home-desktop.png", fullPage: true });
+await desktopPage.screenshot({ path: join(qaDir, "home-desktop.png"), fullPage: true });
 
 await desktopPage.locator("[data-open-product]").first().click();
 check(await desktopPage.locator("[data-product-dialog]").evaluate((dialog) => dialog.open), "product dialog: opens from a product card");
@@ -81,7 +83,7 @@ check((await desktopPage.locator("[data-results-count]").innerText()) === "13 pr
 check(await desktopPage.locator(".catalog-grid .product-card").count() === 13, "category filter: displays 13 chocolate cards");
 await revealLazyImages(desktopPage);
 await inspectPage(desktopPage, "desktop catalog");
-await desktopPage.screenshot({ path: "qa/catalog-desktop.png", fullPage: true });
+await desktopPage.screenshot({ path: join(qaDir, "catalog-desktop.png"), fullPage: true });
 check(desktopErrors.length === 0, `desktop console: no errors${desktopErrors.length ? ` (${desktopErrors.join(" | ")})` : ""}`);
 await desktop.close();
 
@@ -99,7 +101,7 @@ check(await mobilePage.locator(".primary-nav").evaluate((nav) => nav.classList.c
 await mobilePage.locator(".menu-toggle").click();
 await revealLazyImages(mobilePage);
 await inspectPage(mobilePage, "mobile home");
-await mobilePage.screenshot({ path: "qa/home-mobile.png", fullPage: true });
+await mobilePage.screenshot({ path: join(qaDir, "home-mobile.png"), fullPage: true });
 
 await mobilePage.locator("#contact").scrollIntoViewIfNeeded();
 await mobilePage.locator('input[name="name"]').fill("QA Test");
@@ -114,7 +116,7 @@ response = await mobilePage.goto(`${baseUrl}/products/?category=Snacks`, { waitU
 check(response?.status() === 200, "mobile catalog: responds with HTTP 200");
 check((await mobilePage.locator("[data-results-count]").innerText()) === "57 products", "mobile catalog: category query initializes Snacks filter");
 await inspectPage(mobilePage, "mobile catalog");
-await mobilePage.screenshot({ path: "qa/catalog-mobile.png", fullPage: false });
+await mobilePage.screenshot({ path: join(qaDir, "catalog-mobile.png"), fullPage: false });
 check(mobileErrors.length === 0, `mobile console: no errors${mobileErrors.length ? ` (${mobileErrors.join(" | ")})` : ""}`);
 
 await mobile.close();

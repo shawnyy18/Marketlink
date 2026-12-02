@@ -46,3 +46,15 @@ Build motion around a business purpose: establish hierarchy, explain a process, 
 ## Review and handoff
 
 For each animation, document its target, business purpose, trigger, properties, timing/easing, desktop and mobile behavior, reduced-motion fallback, performance considerations, and acceptance criteria. Validate the implementation in a real browser, then refine this skill only when testing reveals a reusable lesson—not for one-off aesthetic preferences.
+
+## Validated repository patterns
+
+The following patterns were implemented and browser-tested in Marketlink Phase 02:
+
+- Keep the complete final composition in HTML/CSS, then dynamically import the route-specific GSAP module. A failed or blocked motion chunk must leave headings, CTAs, and imagery visible.
+- Check `prefers-reduced-motion` before importing nonessential motion code. This provides an instant final state and avoids downloading the animation dependency for reduced-motion sessions.
+- Use one `gsap.matchMedia()` context for responsive timelines and return one component cleanup that reverts timelines and removes any listeners installed after completion.
+- For SVG route drawing, calculate `getTotalLength()` and animate `strokeDashoffset`; retain a quiet static path underneath so the graphic is meaningful without motion.
+- Give independently staged product cutouts per-asset origins and a bottom-weighted transform origin. Keep mobile travel shorter and composition-specific rather than scaling desktop coordinates.
+- Add pointer-depth only after the entrance completes and only for `(hover: hover) and (pointer: fine)`. It must not carry interaction meaning.
+- Validate both a reduced-motion session and an intentionally blocked motion-module request in browser automation. In both cases, assert visible content and usable conversion actions.
