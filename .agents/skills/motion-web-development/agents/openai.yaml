@@ -1,0 +1,4 @@
+interface:
+  display_name: "Motion Web Development"
+  short_description: "Audit and build purposeful website motion"
+  default_prompt: "Use $motion-web-development to audit this website and propose accessible, performant motion."
