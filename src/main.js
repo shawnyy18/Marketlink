@@ -254,9 +254,9 @@ function homePage() {
               <path class="hero-route-ghost" d="M58 520C144 463 173 482 232 442C305 392 341 329 420 344C477 354 503 405 562 366" />
               <path class="hero-route-live" data-hero-route d="M58 520C144 463 173 482 232 442C305 392 341 329 420 344C477 354 503 405 562 366" />
             </svg>
-            <div class="hero-route-node hero-route-node-1" data-hero-node aria-hidden="true"><span>01</span><strong>Snacks</strong></div>
-            <div class="hero-route-node hero-route-node-2" data-hero-node aria-hidden="true"><span>02</span><strong>Beverages</strong></div>
-            <div class="hero-route-node hero-route-node-3" data-hero-node aria-hidden="true"><span>03</span><strong>Chocolates</strong></div>
+            <div class="hero-route-node hero-route-node-1" data-hero-node="snacks" aria-hidden="true"><span>01</span><strong>Snacks</strong></div>
+            <div class="hero-route-node hero-route-node-2" data-hero-node="beverages" aria-hidden="true"><span>02</span><strong>Beverages</strong></div>
+            <div class="hero-route-node hero-route-node-3" data-hero-node="chocolates" aria-hidden="true"><span>03</span><strong>Chocolates</strong></div>
             <figure class="hero-product hero-product-snacks" data-hero-product="snacks">
               <img src="/assets/motion/hero/snapea-original.webp" alt="Snapea Original Flavor crispy green pea snack" width="615" height="900" fetchpriority="high" decoding="async" />
             </figure>

@@ -62,6 +62,43 @@ check(await fallbackPage.locator(".hero-actions .button").first().isVisible(), "
 check(await fallbackPage.locator("[data-hero-product]").evaluateAll((items) => items.every((item) => getComputedStyle(item).opacity === "1")), "motion failure: final product composition stays visible");
 await fallback.close();
 
+for (const width of [320, 390, 768, 1024, 1440]) {
+  const responsive = await browser.newContext({ viewport: { width, height: width <= 390 ? 844 : 1000 }, reducedMotion: "reduce" });
+  const page = await responsive.newPage();
+  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  const markerLayout = await page.evaluate(() => {
+    const rect = (selector) => {
+      const bounds = document.querySelector(selector).getBoundingClientRect();
+      return { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom, center: (bounds.left + bounds.right) / 2 };
+    };
+    const markers = {
+      snacks: rect('[data-hero-node="snacks"]'),
+      beverages: rect('[data-hero-node="beverages"]'),
+      chocolates: rect('[data-hero-node="chocolates"]'),
+    };
+    const products = {
+      snacks: rect('[data-hero-product="snacks"]'),
+      drink: rect('[data-hero-product="drink"]'),
+      bottle: rect('[data-hero-product="bottle"]'),
+      chocolate: rect('[data-hero-product="chocolate"]'),
+    };
+    const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    return {
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      markerOverlap: overlaps(markers.snacks, markers.beverages) || overlaps(markers.snacks, markers.chocolates) || overlaps(markers.beverages, markers.chocolates),
+      snacksAligned: markers.snacks.center >= products.snacks.left && markers.snacks.center <= products.snacks.right && markers.snacks.top <= products.snacks.top + 50 && markers.snacks.bottom <= products.snacks.top + 80,
+      beveragesAligned: markers.beverages.center >= products.drink.left && markers.beverages.center <= products.bottle.right && markers.beverages.bottom <= Math.min(products.drink.top, products.bottle.top),
+      chocolatesAligned: markers.chocolates.center >= products.chocolate.left && markers.chocolates.center <= products.chocolate.right && markers.chocolates.bottom <= products.chocolate.top + 8,
+    };
+  });
+  check(!markerLayout.overflow, `${width}px markers: no horizontal overflow`);
+  check(!markerLayout.markerOverlap, `${width}px markers: labels do not overlap`);
+  check(markerLayout.snacksAligned, `${width}px markers: Snacks aligns with Snapea`);
+  check(markerLayout.beveragesAligned, `${width}px markers: Beverages aligns with Koolers and Goody`);
+  check(markerLayout.chocolatesAligned, `${width}px markers: Chocolates aligns with Harry`);
+  await responsive.close();
+}
+
 await browser.close();
 
 for (const item of report) console.log(`${item.passed ? "PASS" : "FAIL"}  ${item.check}`);

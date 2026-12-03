@@ -561,6 +561,19 @@ h3 {
   font-weight: 800;
 }
 
+.hero-route-node-2::after,
+.hero-route-node-3::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: var(--node-connector, 28px);
+  background: rgba(23, 75, 51, 0.38);
+  content: "";
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+}
+
 .hero-route-node-1 {
   top: 26%;
   left: 3%;
@@ -568,12 +581,14 @@ h3 {
 
 .hero-route-node-2 {
   top: 12%;
-  left: 49%;
+  left: 54%;
+  --node-connector: clamp(26px, 3.8vw, 48px);
 }
 
 .hero-route-node-3 {
-  top: 40%;
-  right: -2%;
+  bottom: 22%;
+  left: 4%;
+  --node-connector: 26px;
 }
 
 .hero-product {
@@ -2209,12 +2224,13 @@ h3 {
 
   .hero-route-node-2 {
     top: 12%;
-    left: 47%;
+    left: 52%;
   }
 
   .hero-route-node-3 {
-    top: 38%;
-    right: -3%;
+    bottom: 20%;
+    left: 1%;
+    --node-connector: 24px;
   }
 
   .hero-product-snacks {

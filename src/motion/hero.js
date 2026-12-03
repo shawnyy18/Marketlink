@@ -17,6 +17,12 @@ const mobileOrigins = {
   chocolate: { x: -34, y: 18, rotation: -5, scale: 0.92 },
 };
 
+const nodeMoments = {
+  snacks: 0.4,
+  beverages: 0.52,
+  chocolates: 0.7,
+};
+
 function installPointerDepth(stage, products) {
   const depth = { snacks: -5, drink: 8, bottle: 12, cookie: 6, chocolate: -8 };
 
@@ -138,13 +144,16 @@ export function initHeroMotion() {
         );
       });
 
-      timeline
-        .fromTo(
-          nodes,
+      nodes.forEach((node) => {
+        timeline.fromTo(
+          node,
           { y: 8, scale: 0.82, opacity: 0, willChange: "transform, opacity" },
-          { y: 0, scale: 1, opacity: 1, duration: 0.42, stagger: motionTokens.stagger.node },
-          "frame+=0.58",
-        )
+          { y: 0, scale: 1, opacity: 1, duration: 0.42 },
+          `frame+=${nodeMoments[node.dataset.heroNode] ?? 0.58}`,
+        );
+      });
+
+      timeline
         .fromTo(
           seal,
           { scale: 0.72, rotation: -13, opacity: 0, willChange: "transform, opacity" },
