@@ -22,6 +22,14 @@ const categoryImages = {
   Bread: "ube-bread",
 };
 
+const storySelections = [
+  { id: "original-flavor", key: "snapea", image: "/assets/motion/hero/snapea-original.webp", width: 615, height: 900 },
+  { id: "apple", key: "koolers", image: "/assets/motion/hero/koolers-apple.webp", width: 542, height: 900 },
+  { id: "root-beer", key: "goody", image: "/assets/motion/hero/goody-root-beer.webp", width: 278, height: 900 },
+  { id: "chocolate-chip-1", key: "wookie", image: "/assets/motion/hero/wookie-chocolate-chip.webp", width: 900, height: 568 },
+  { id: "dark-chocolate-bar", key: "harry", image: "/assets/motion/hero/harry-dark-chocolate.webp", width: 1000, height: 351 },
+].map((selection) => ({ ...selection, product: productById(selection.id) }));
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -137,6 +145,50 @@ function categoryCards() {
   }).join("");
 }
 
+function productStory() {
+  const stageProducts = storySelections.map(({ key, image, width, height }) => `
+    <figure class="story-stage-product story-stage-product-${key}" data-story-product="${key}" aria-hidden="true">
+      <img src="${image}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async" />
+    </figure>`).join("");
+
+  const steps = storySelections.map(({ key, image, width, height, product }, index) => `
+    <article class="story-step story-step-${key}" data-story-step="${key}">
+      <div class="story-step-image">
+        <img src="${image}" alt="${escapeHtml(product.brand)} ${escapeHtml(product.name)} product packaging" width="${width}" height="${height}" loading="lazy" decoding="async" />
+      </div>
+      <div class="story-step-copy">
+        <p class="story-index">${String(index + 1).padStart(2, "0")} / ${String(storySelections.length).padStart(2, "0")} · ${escapeHtml(product.category)}</p>
+        <p class="story-brand">${escapeHtml(product.brand)}</p>
+        <h3>${escapeHtml(product.name)}</h3>
+        <p>Selected from Marketlink's current product catalog. Availability is confirmed when you inquire.</p>
+        <a class="text-link" href="/products/?category=${encodeURIComponent(product.category)}">Explore ${escapeHtml(product.category.toLowerCase())} <span aria-hidden="true">→</span></a>
+      </div>
+    </article>`).join("");
+
+  return `
+    <section class="product-story" data-product-story aria-labelledby="product-story-title">
+      <div class="container story-intro">
+        <p class="eyebrow">The product line</p>
+        <h2 id="product-story-title">Five selections.<br />One connected catalog.</h2>
+        <p>Follow a cross-category selection from the current Marketlink catalog. Each product remains available to browse without the motion experience.</p>
+      </div>
+      <div class="container story-layout">
+        <div class="story-stage" data-story-stage aria-hidden="true">
+          <div class="story-stage-grid"></div>
+          <svg class="story-route" viewBox="0 0 640 720" fill="none">
+            <path class="story-route-ghost" d="M82 620C155 546 142 446 235 403C323 363 334 255 438 226C495 210 535 156 558 91" />
+            <path class="story-route-live" data-story-route d="M82 620C155 546 142 446 235 403C323 363 334 255 438 226C495 210 535 156 558 91" />
+          </svg>
+          <div class="story-stage-number" data-story-number>01</div>
+          <div class="story-stage-category" data-story-category>Snacks</div>
+          ${stageProducts}
+          <p class="story-stage-note">Product reference · selection may vary</p>
+        </div>
+        <div class="story-track" data-story-track>${steps}</div>
+      </div>
+    </section>`;
+}
+
 function inquiryForm() {
   const productOptions = products
     .map((product) => `<option value="${escapeHtml(product.id)}">${escapeHtml(product.brand)} — ${escapeHtml(product.name)}</option>`)
@@ -243,6 +295,8 @@ function homePage() {
           <div class="product-grid featured-grid">${featured.map((product) => productCard(product)).join("")}</div>
         </div>
       </section>
+
+      ${productStory()}
 
       <section class="section categories-section" id="categories" aria-labelledby="categories-title">
         <div class="container">
@@ -356,7 +410,7 @@ function productsPage() {
             <button type="button" class="filter-button is-active" data-filter="All" aria-pressed="true">All <span>${products.length}</span></button>
             ${categories.map((category) => `<button type="button" class="filter-button" data-filter="${escapeHtml(category)}" aria-pressed="false">${escapeHtml(category)} <span>${products.filter((product) => product.category === category).length}</span></button>`).join("")}
           </div>
-          <div class="catalog-meta"><p data-results-count>${products.length} products</p><p>Images shown are product references.</p></div>
+          <div class="catalog-meta"><p data-results-count aria-live="polite">${products.length} products</p><p>Images shown are product references.</p></div>
           <div class="product-grid catalog-grid" data-catalog-grid></div>
           <div class="empty-state" data-empty-state hidden><h3>No products found</h3><p>Try another search term or category.</p><button type="button" class="text-link" data-clear-filters>Clear filters</button></div>
           <div class="load-more-wrap" data-load-more-wrap><button class="button button-outline" type="button" data-load-more>Load more products</button></div>
@@ -471,7 +525,7 @@ function initCatalog() {
   const initialCategory = new URLSearchParams(window.location.search).get("category");
   if (categories.includes(initialCategory)) activeCategory = initialCategory;
 
-  function renderCatalog() {
+  function renderCatalog(cause = "initial") {
     const query = search.value.trim().toLowerCase();
     const matches = products.filter((product) => {
       const categoryMatch = activeCategory === "All" || product.category === activeCategory;
@@ -488,20 +542,23 @@ function initCatalog() {
       filter.classList.toggle("is-active", active);
       filter.setAttribute("aria-pressed", String(active));
     });
+    document.dispatchEvent(new CustomEvent("catalog:updated", {
+      detail: { cause, count: visible.length },
+    }));
   }
 
   filters.forEach((filter) => filter.addEventListener("click", () => {
     activeCategory = filter.dataset.filter;
     visibleLimit = 24;
-    renderCatalog();
+    renderCatalog("filter");
   }));
-  search.addEventListener("input", () => { visibleLimit = 24; renderCatalog(); });
-  loadButton.addEventListener("click", () => { visibleLimit += 24; renderCatalog(); });
+  search.addEventListener("input", () => { visibleLimit = 24; renderCatalog("search"); });
+  loadButton.addEventListener("click", () => { visibleLimit += 24; renderCatalog("load-more"); });
   document.querySelector("[data-clear-filters]").addEventListener("click", () => {
     activeCategory = "All";
     search.value = "";
     visibleLimit = 24;
-    renderCatalog();
+    renderCatalog("clear");
     search.focus();
   });
   renderCatalog();
@@ -512,11 +569,27 @@ initProductDialog();
 initInquiryForm();
 initCatalog();
 
-if (page === "home" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  import("./motion/index.js")
-    .then(({ initMotion }) => {
-      const cleanup = initMotion();
-      window.addEventListener("pagehide", cleanup, { once: true });
-    })
-    .catch((error) => console.warn("Motion enhancement unavailable; showing the static composition.", error));
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const cleanups = [];
+  const registerCleanup = (cleanup) => { if (typeof cleanup === "function") cleanups.push(cleanup); };
+
+  if (page === "home") {
+    import("./motion/index.js")
+      .then(({ initMotion }) => registerCleanup(initMotion()))
+      .catch((error) => console.warn("Hero motion enhancement unavailable; showing the static composition.", error));
+
+    if (window.matchMedia("(min-width: 861px)").matches) {
+      import("./motion/story.js")
+        .then(({ initProductStory }) => registerCleanup(initProductStory()))
+        .catch((error) => console.warn("Product story enhancement unavailable; showing the static sequence.", error));
+    }
+  }
+
+  if (page === "products") {
+    import("./motion/catalog.js")
+      .then(({ initCatalogMotion }) => registerCleanup(initCatalogMotion()))
+      .catch((error) => console.warn("Catalog motion enhancement unavailable; showing the static catalog.", error));
+  }
+
+  window.addEventListener("pagehide", () => cleanups.reverse().forEach((cleanup) => cleanup()), { once: true });
 }

@@ -58,3 +58,8 @@ The following patterns were implemented and browser-tested in Marketlink Phase 0
 - Give independently staged product cutouts per-asset origins and a bottom-weighted transform origin. Keep mobile travel shorter and composition-specific rather than scaling desktop coordinates.
 - Add pointer-depth only after the entrance completes and only for `(hover: hover) and (pointer: fine)`. It must not carry interaction meaning.
 - Validate both a reduced-motion session and an intentionally blocked motion-module request in browser automation. In both cases, assert visible content and usable conversion actions.
+- For a short scroll story, prefer a CSS-sticky stage plus normal-flow semantic steps when it provides the intended focus. Let one bounded ScrollTrigger timeline observe that range; avoid JavaScript pinning when sticky positioning removes the need for pin spacers.
+- Gate desktop-only ScrollTrigger imports by viewport and reduced-motion preference, then repeat the media condition inside `gsap.matchMedia()` so resize cleanup remains correct. Verify that mobile and reduced-motion sessions never request the story chunk.
+- Keep animated stage imagery decorative and duplicate the meaningful product presentation in static semantic markup. A failed story import must return to the complete normal-flow sequence, not an incomplete stage.
+- Keep catalog state changes synchronous and presentation optional. Dispatch a small post-render event, cap animation to the visible batch, cancel interrupted animations, and preserve focus on controls outside the replaced grid.
+- Use the Web Animations API instead of loading GSAP on a route when the interaction is a small discrete batch transition. Confirm the route-level bundle split in the production build.

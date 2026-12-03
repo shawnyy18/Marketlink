@@ -10,7 +10,8 @@
     "import-products": "python3 scripts/import-products.py && npm run optimize-images",
     "optimize-images": "node scripts/optimize-images.mjs",
     "qa": "node tests/site-smoke.mjs",
-    "qa:motion": "node tests/motion-hero.mjs"
+    "qa:motion": "node tests/motion-hero.mjs",
+    "qa:story": "node tests/motion-story.mjs"
   },
   "devDependencies": {
     "playwright": "^1.62.1",
