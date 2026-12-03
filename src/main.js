@@ -46,7 +46,7 @@ function header() {
   return `
     <header class="site-header" data-header>
       <div class="container nav-shell">
-        <a class="brand" href="/" aria-label="Marketlink Distribution Inc. home">
+        <a class="brand" href="/">
           <span class="brand-emblem" aria-hidden="true"><img src="/assets/brand/mklink.png" alt="" /></span>
           <span class="brand-name"><strong>Marketlink</strong><small>Distribution Inc.</small></span>
         </a>
@@ -112,7 +112,7 @@ function productCard(product, priority = false) {
   const label = `${product.brand} ${product.name}`;
   return `
     <article class="product-card" data-product-card data-name="${escapeHtml(label.toLowerCase())}" data-category="${escapeHtml(product.category)}">
-      <button class="product-image-wrap" type="button" data-open-product="${escapeHtml(product.id)}" aria-label="View ${escapeHtml(label)}">
+      <button class="product-image-wrap" type="button" data-open-product="${escapeHtml(product.id)}" aria-label="View ${escapeHtml(product.category)} product: ${escapeHtml(label)}">
         <span class="product-category">${escapeHtml(product.category)}</span>
         <img src="${escapeHtml(product.image)}" alt="${escapeHtml(label)} product packaging" width="${product.width}" height="${product.height}" ${priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
       </button>
