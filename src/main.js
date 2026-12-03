@@ -1,8 +1,6 @@
-import "./styles.css";
 import { categories, products } from "./data/products.js";
 
-const app = document.querySelector("#app");
-const page = document.body.dataset.page;
+let page = "home";
 
 const categoryCopy = {
   Snacks: "Savory favorites for neighborhood stores and everyday snacking.",
@@ -411,7 +409,7 @@ function productsPage() {
             ${categories.map((category) => `<button type="button" class="filter-button" data-filter="${escapeHtml(category)}" aria-pressed="false">${escapeHtml(category)} <span>${products.filter((product) => product.category === category).length}</span></button>`).join("")}
           </div>
           <div class="catalog-meta"><p data-results-count aria-live="polite">${products.length} products</p><p>Images shown are product references.</p></div>
-          <div class="product-grid catalog-grid" data-catalog-grid></div>
+          <div class="product-grid catalog-grid" data-catalog-grid>${products.slice(0, 24).map((product) => productCard(product)).join("")}</div>
           <div class="empty-state" data-empty-state hidden><h3>No products found</h3><p>Try another search term or category.</p><button type="button" class="text-link" data-clear-filters>Clear filters</button></div>
           <div class="load-more-wrap" data-load-more-wrap><button class="button button-outline" type="button" data-load-more>Load more products</button></div>
         </div>
@@ -427,7 +425,10 @@ function productsPage() {
     ${productDialog()}`;
 }
 
-app.innerHTML = page === "products" ? productsPage() : homePage();
+export function renderPage(routePage = "home") {
+  page = routePage;
+  return page === "products" ? productsPage() : homePage();
+}
 
 function initNavigation() {
   const headerElement = document.querySelector("[data-header]");
@@ -564,32 +565,39 @@ function initCatalog() {
   renderCatalog();
 }
 
-initNavigation();
-initProductDialog();
-initInquiryForm();
-initCatalog();
+export function initApp() {
+  const app = document.querySelector("#app");
+  page = document.body.dataset.page || "home";
+  if (!app) return;
+  if (!app.hasChildNodes()) app.innerHTML = renderPage(page);
 
-if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const cleanups = [];
-  const registerCleanup = (cleanup) => { if (typeof cleanup === "function") cleanups.push(cleanup); };
+  initNavigation();
+  initProductDialog();
+  initInquiryForm();
+  initCatalog();
 
-  if (page === "home") {
-    import("./motion/index.js")
-      .then(({ initMotion }) => registerCleanup(initMotion()))
-      .catch((error) => console.warn("Hero motion enhancement unavailable; showing the static composition.", error));
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const cleanups = [];
+    const registerCleanup = (cleanup) => { if (typeof cleanup === "function") cleanups.push(cleanup); };
 
-    if (window.matchMedia("(min-width: 861px)").matches) {
-      import("./motion/story.js")
-        .then(({ initProductStory }) => registerCleanup(initProductStory()))
-        .catch((error) => console.warn("Product story enhancement unavailable; showing the static sequence.", error));
+    if (page === "home") {
+      import("./motion/index.js")
+        .then(({ initMotion }) => registerCleanup(initMotion()))
+        .catch((error) => console.warn("Hero motion enhancement unavailable; showing the static composition.", error));
+
+      if (window.matchMedia("(min-width: 861px)").matches) {
+        import("./motion/story.js")
+          .then(({ initProductStory }) => registerCleanup(initProductStory()))
+          .catch((error) => console.warn("Product story enhancement unavailable; showing the static sequence.", error));
+      }
     }
-  }
 
-  if (page === "products") {
-    import("./motion/catalog.js")
-      .then(({ initCatalogMotion }) => registerCleanup(initCatalogMotion()))
-      .catch((error) => console.warn("Catalog motion enhancement unavailable; showing the static catalog.", error));
-  }
+    if (page === "products") {
+      import("./motion/catalog.js")
+        .then(({ initCatalogMotion }) => registerCleanup(initCatalogMotion()))
+        .catch((error) => console.warn("Catalog motion enhancement unavailable; showing the static catalog.", error));
+    }
 
-  window.addEventListener("pagehide", () => cleanups.reverse().forEach((cleanup) => cleanup()), { once: true });
+    window.addEventListener("pagehide", () => cleanups.reverse().forEach((cleanup) => cleanup()), { once: true });
+  }
 }

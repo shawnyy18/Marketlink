@@ -11,7 +11,8 @@
     "optimize-images": "node scripts/optimize-images.mjs",
     "qa": "node tests/site-smoke.mjs",
     "qa:motion": "node tests/motion-hero.mjs",
-    "qa:story": "node tests/motion-story.mjs"
+    "qa:story": "node tests/motion-story.mjs",
+    "qa:seo": "node tests/seo.mjs"
   },
   "devDependencies": {
     "playwright": "^1.62.1",
